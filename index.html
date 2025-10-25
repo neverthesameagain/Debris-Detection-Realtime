@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debris Detection</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        /* Global Styles */
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: #f4f4f9;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Main container */
+        .container {
+            max-width: 750px;
+            margin: 80px auto;
+            padding: 40px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        /* Header styling */
+        h1 {
+            font-size: 2.5rem;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            color: #333;
+            font-weight: 400;
+            margin-bottom: 20px;
+        }
+
+        /* Buttons & Inputs */
+        .file-input-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+            background: #fafafa;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        input[type="file"] {
+            padding: 15px;
+            background-color: #e8e8e8;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        input[type="file"]:hover {
+            background-color: #f1f1f1;
+        }
+
+        .upload-btn {
+            background-color: #4CAF50;
+            color: #fff;
+            padding: 14px 40px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.3s;
+        }
+
+        .upload-btn:hover {
+            transform: scale(1.05);
+            background-color: #45a049;
+        }
+
+        .reset-btn {
+            background-color: #e74c3c;
+            padding: 12px 35px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 20px;
+        }
+
+        .reset-btn:hover {
+            background-color: #c0392b;
+        }
+
+        /* Results section */
+        .result-section {
+            margin-top: 20px;
+            display: none;
+            text-align: left;
+        }
+
+        .result-section img {
+            width: 100%;
+            max-width: 600px;
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-details {
+            font-size: 18px;
+            margin-top: 20px;
+            color: #444;
+        }
+
+        .result-details span {
+            font-weight: 500;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin-top: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Dark/Light Mode */
+        .dark-mode {
+            background-color: #1c1c1c;
+            
+        }
+
+        .light-mode {
+            background-color: #f4f4f9;
+            color: #333333;
+        }
+
+        .mode-toggle-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            padding: 12px;
+        }
+
+        .mode-toggle-container button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.3s;
+        }
+
+        .mode-toggle-container button:hover {
+            background-color: #45a049;
+            transform: scale(1.1);
+        }
+
+        /* Responsive Styling */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 20px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .upload-btn {
+                padding: 12px 30px;
+            }
+
+            .result-details {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body class="light-mode">
+
+    <div class="container">
+        <h1>Debris Detection</h1>
+
+        <div class="file-input-container" id="file-drop-zone" ondrop="handleDrop(event)" ondragover="allowDrop(event)">
+            <input type="file" id="file-upload" accept="image/*" onchange="handleFileSelect(event)" />
+            <button class="upload-btn" onclick="uploadImage()">Upload Image</button>
+            <p>Drag & Drop or Click to Upload Image</p>
+        </div>
+
+        <div class="result-section" id="result-section">
+            <h2>Prediction Results</h2>
+            <img id="predicted-image" alt="Predicted Image" />
+            <div class="result-details">
+                <p><span>Class:</span> <span id="predicted-class"></span></p>
+                <p><span>Confidence:</span> <span id="confidence"></span></p>
+            </div>
+            <button class="reset-btn" onclick="resetPage()">Reset</button>
+        </div>
+
+        <div class="spinner" id="loading-spinner" style="display: none;"></div>
+    </div>
+
+    <div class="mode-toggle-container">
+        <button class="button" id="mode-toggle" onclick="toggleMode()">🌙</button>
+    </div>
+
+    <script>
+        let isDarkMode = false;
+
+        // Upload image via button click
+        async function uploadImage() {
+            const fileInput = document.getElementById('file-upload');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                alert("Please select an image to upload.");
+                return;
+            }
+
+            toggleSpinner(true);
+
+            const formData = new FormData();
+            formData.append("file", file);
+
+            try {
+                const response = await fetch("http://127.0.0.1:8000/predict/", {
+                    method: "POST",
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (data.error) {
+                    alert("Error: " + data.error);
+                    return;
+                }
+
+                document.getElementById('predicted-image').src = data.image_url;
+                document.getElementById('predicted-class').textContent = data.predicted_class;
+                document.getElementById('confidence').textContent = (data.confidence * 100).toFixed(2) + "%";
+
+                document.getElementById('result-section').style.display = 'block';
+            } catch (error) {
+                alert("Error uploading image.");
+                console.error("Error:", error);
+            } finally {
+                toggleSpinner(false);
+            }
+        }
+
+        function resetPage() {
+            document.getElementById('file-upload').value = '';
+            document.getElementById('result-section').style.display = 'none';
+        }
+
+        function toggleMode() {
+            const body = document.body;
+            const button = document.getElementById('mode-toggle');
+
+            if (isDarkMode) {
+                body.classList.remove('dark-mode');
+                body.classList.add('light-mode');
+                button.textContent = '🌙';
+            } else {
+                body.classList.remove('light-mode');
+                body.classList.add('dark-mode');
+                button.textContent = '🌞';
+            }
+
+            isDarkMode = !isDarkMode;
+        }
+
+        function toggleSpinner(isVisible) {
+            const spinner = document.getElementById('loading-spinner');
+            if (isVisible) {
+                spinner.style.display = 'inline-block';
+            } else {
+                spinner.style.display = 'none';
+            }
+        }
+
+        // Drag and Drop functionality
+        function allowDrop(event) {
+            event.preventDefault();
+        }
+
+        function handleDrop(event) {
+            event.preventDefault();
+            const file = event.dataTransfer.files[0];
+            document.getElementById('file-upload').files = event.dataTransfer.files;
+            uploadImage();
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) uploadImage();
+        }
+    </script>
+</body>
+</html>
